@@ -109,3 +109,7 @@ curl -X POST http://127.0.0.1:8000/api/v1/products/1/stock \
   migrations before this goes to production.
 - **User login / auth** is intentionally left out — it will arrive on a
   dedicated feature branch.
+
+## Support
+
+For questions about this project, open an issue in this repository.
