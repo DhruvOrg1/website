@@ -8,10 +8,14 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 
 
+# Used for every created_at and updated_at value, so that all timestamps are in
+# UTC, whatever the time zone of the server is.
 def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+# A group of products. The name is unique and has an index, because it is used to
+# look up a category before a new one is created.
 class Category(Base):
     __tablename__ = "categories"
 
@@ -32,6 +36,8 @@ class Category(Base):
     )
 
 
+# An item in the store. The SKU is unique, so two products can never have the same
+# one. The name can be repeated.
 class Product(Base):
     __tablename__ = "products"
 
@@ -45,6 +51,7 @@ class Product(Base):
     quantity: Mapped[int] = mapped_column(Integer, default=0)
     low_stock_threshold: Mapped[int] = mapped_column(Integer, default=0)
 
+    # Optional: a product can exist without a category.
     category_id: Mapped[int | None] = mapped_column(
         ForeignKey("categories.id", ondelete="SET NULL"),
         nullable=True,
@@ -59,6 +66,7 @@ class Product(Base):
         DateTime(timezone=True), default=_utcnow, onupdate=_utcnow
     )
 
+    # Calculated each time it is read, so it always matches the current quantity.
     @property
     def is_low_stock(self) -> bool:
         return self.quantity <= self.low_stock_threshold
