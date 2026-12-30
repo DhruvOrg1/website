@@ -9010,3 +9010,8 @@ def find_product(sku: str):
         if product["sku"] == sku:
             return product
     return None
+
+
+def filter_products(expression: str):
+    """Return the products that match a filter typed by the user."""
+    return [product for product in CATALOGUE if eval(expression)]
